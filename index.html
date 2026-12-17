@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Spot the Difference - Nature Edition</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; background: #222; color: #fff; margin: 0; padding: 20px; }
+        canvas { border: 4px solid #444; background: #fff; cursor: crosshair; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        .container { display: flex; justify-content: center; gap: 40px; margin-top: 20px; flex-wrap: wrap; }
+        #status { font-size: 28px; margin-bottom: 20px; color: #4CAF50; font-weight: bold; }
+        .instructions { margin-top: 20px; font-size: 18px; color: #ccc; }
+        h1 { margin-top: 0; color: #ff9800; }
+    </style>
+</head>
+<body>
+    <h1>Spot the Difference: Forest Life</h1>
+    <div id="status">Differences found: 0 / 7</div>
+    <div class="container">
+        <div>
+            <h3>Original</h3>
+            <canvas id="canvas1" width="500" height="500"></canvas>
+        </div>
+        <div>
+            <h3>Find the differences here!</h3>
+            <canvas id="canvas2" width="500" height="500"></canvas>
+        </div>
+    </div>
+    <div class="instructions">Click on the right image where you see a difference. Find all 7!</div>
+    <script>
+        const canvas1 = document.getElementById('canvas1');
+        const canvas2 = document.getElementById('canvas2');
+        const ctx1 = canvas1.getContext('2d');
+        const ctx2 = canvas2.getContext('2d');
+        const status = document.getElementById('status');
+
+        let found = 0;
+        const total = 7;
+        const differences = [
+            { x: 100, y: 100, r: 20, found: false, color: 'brown', type: 'circle' },
+            { x: 400, y: 50, r: 20, found: false, color: 'white', type: 'rect' },
+            { x: 250, y: 350, r: 20, found: false, color: 'purple', type: 'circle' },
+            { x: 50, y: 450, r: 20, found: false, color: 'orange', type: 'circle' },
+            { x: 450, y: 450, r: 20, found: false, color: 'blue', type: 'rect' },
+            { x: 300, y: 250, r: 20, found: false, color: 'pink', type: 'circle' },
+            { x: 150, y: 50, r: 20, found: false, color: 'gray', type: 'circle' }
+        ];
+
+        function drawScene(ctx, isRight) {
+            ctx.clearRect(0, 0, 500, 500);
+            
+            // Sky
+            ctx.fillStyle = '#87CEEB';
+            ctx.fillRect(0, 0, 500, 300);
+            
+            // Ground
+            ctx.fillStyle = '#228B22';
+            ctx.fillRect(0, 300, 500, 200);
+            
+            // Sun
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath(); ctx.arc(450, 50, 40, 0, Math.PI*2); ctx.fill();
+
+            // Trees
+            for (let i = 0; i < 5; i++) {
+                let tx = 50 + i * 100;
+                ctx.fillStyle = '#8B4513';
+                ctx.fillRect(tx - 10, 250, 20, 100);
+                ctx.fillStyle = '#006400';
+                ctx.beginPath();
+                ctx.moveTo(tx, 150);
+                ctx.lineTo(tx - 40, 250);
+                ctx.lineTo(tx + 40, 250);
+                ctx.fill();
+            }
+
+            // Differences
+            differences.forEach((d, idx) => {
+                // Only draw on left or if found on right
+                if (!isRight || d.found) {
+                    // But wait, the logic for spot the difference is:
+                    // Left has it, Right DOES NOT (until found).
+                    // Or vice versa.
+                    // Let's say Left has extra details.
+                    
+                    if (!isRight) {
+                        ctx.fillStyle = d.color;
+                        if (d.type === 'circle') {
+                            ctx.beginPath(); ctx.arc(d.x, d.y, 12, 0, Math.PI*2); ctx.fill();
+                        } else {
+                            ctx.fillRect(d.x - 10, d.y - 10, 20, 20);
+                        }
+                    } else if (d.found) {
+                        ctx.strokeStyle = '#FF0000';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath(); ctx.arc(d.x, d.y, 15, 0, Math.PI*2); ctx.stroke();
+                    }
+                }
+            });
+        }
+
+        function draw() {
+            drawScene(ctx1, false);
+            drawScene(ctx2, true);
+        }
+
+        canvas2.addEventListener('mousedown', (e) => {
+            const rect = canvas2.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            differences.forEach(d => {
+                if (!d.found) {
+                    const dist = Math.sqrt((x - d.x)**2 + (y - d.y)**2);
+                    if (dist < d.r) {
+                        d.found = true;
+                        found++;
+                        status.innerText = `Differences found: ${found} / ${total}`;
+                        draw();
+                        if (found === total) {
+                            setTimeout(() => alert('Congratulations! You found all the forest secrets!'), 100);
+                        }
+                    }
+                }
+            });
+        });
+
+        draw();
+    </script>
+</body>
+</html>

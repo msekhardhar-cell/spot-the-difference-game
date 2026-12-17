@@ -1,0 +1,1 @@
+# Spot the Difference Game\n\nA simple HTML5 canvas game built for make.fun.
